@@ -1,4 +1,4 @@
-module github.com/dadanrm/hypergon
+module codeberg.org/dadanrm/hypergon
 
 go 1.23.6
 
