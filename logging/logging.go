@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dadanrm/hypergon/logger"
-	"github.com/dadanrm/hypergon/reswriter"
+	"codeberg.org/dadanrm/hypergon/logger"
+	"codeberg.org/dadanrm/hypergon/reswriter"
 )
 
 func Logging(next http.Handler) http.Handler {

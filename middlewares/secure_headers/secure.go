@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/dadanrm/hypergon"
+	"codeberg.org/dadanrm/hypergon"
 )
 
 func New(cfg ...configfunc) hypergon.Middleware {

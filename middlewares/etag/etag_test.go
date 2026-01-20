@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/dadanrm/hypergon"
+	"codeberg.org/dadanrm/hypergon"
 )
 
 type (

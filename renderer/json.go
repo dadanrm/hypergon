@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/dadanrm/hypergon"
+	"codeberg.org/dadanrm/hypergon"
 )
 
 // JSONRenderer object.

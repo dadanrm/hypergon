@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dadanrm/hypergon"
+	"codeberg.org/dadanrm/hypergon"
 )
 
 // --- Mocks & Stubs ---

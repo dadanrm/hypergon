@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/dadanrm/hypergon"
+	"codeberg.org/dadanrm/hypergon"
 )
 
 // SanitizeMiddleware sanitizes all form inputs in the request.

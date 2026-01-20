@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dadanrm/hypergon"
-	"github.com/dadanrm/hypergon/middlewares/jwtauth"
+	"codeberg.org/dadanrm/hypergon"
+	"codeberg.org/dadanrm/hypergon/middlewares/jwtauth"
 	"github.com/golang-jwt/jwt/v5"
 )
 

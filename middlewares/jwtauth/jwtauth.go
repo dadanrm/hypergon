@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/dadanrm/hypergon"
+	"codeberg.org/dadanrm/hypergon"
 	"github.com/golang-jwt/jwt/v5"
 )
 

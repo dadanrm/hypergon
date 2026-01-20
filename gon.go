@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/dadanrm/hypergon/logging"
+	"codeberg.org/dadanrm/hypergon/logging"
 )
 
 // Custom http error type

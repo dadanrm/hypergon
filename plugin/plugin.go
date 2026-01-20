@@ -1,6 +1,6 @@
 package plugin
 
-import "github.com/dadanrm/hypergon/routing"
+import "codeberg.org/dadanrm/hypergon/routing"
 
 type Plugin interface {
 	// Build the entire plugin routing mechanism

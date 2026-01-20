@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dadanrm/hypergon"
+	"codeberg.org/dadanrm/hypergon"
 )
 
 type RendererHook func(http.ResponseWriter, *http.Request, map[string]any)

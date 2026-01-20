@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/dadanrm/hypergon"
-	"github.com/dadanrm/hypergon/reswriter"
+	"codeberg.org/dadanrm/hypergon"
+	"codeberg.org/dadanrm/hypergon/reswriter"
 )
 
 const cacheExpiry = 24 * time.Hour

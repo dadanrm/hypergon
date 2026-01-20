@@ -5,7 +5,7 @@ import (
 	"path"
 	"slices"
 
-	"github.com/dadanrm/hypergon"
+	"codeberg.org/dadanrm/hypergon"
 )
 
 type Route struct {
