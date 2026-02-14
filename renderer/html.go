@@ -87,12 +87,31 @@ func NewHTMLRenderer(cfg ...HTMLRenderConfig) *HTMLRender {
 
 	// Recursively parse all .html files in each provided template directory
 	for _, tmplDir := range config.TemplateDirs {
-		err := filepath.Walk(tmplDir, func(path string, info os.FileInfo, err error) error {
+		// Ensure tmplDir is clean for path subtraction later
+		baseDir := filepath.Clean(tmplDir)
+
+		err := filepath.Walk(baseDir, func(path string, info os.FileInfo, err error) error {
 			if err != nil {
 				return err
 			}
+
 			if !info.IsDir() && filepath.Ext(path) == ".html" {
-				_, err = tmpls.ParseFiles(path)
+				// 1. Calculate the relative path (e.g., "auth/login.html")
+				relPath, err := filepath.Rel(baseDir, path)
+				if err != nil {
+					return err
+				}
+
+				// 2. Read the file content
+				b, err := os.ReadFile(path)
+				if err != nil {
+					return err
+				}
+
+				// 3. Associate the content with the relative path name
+				// Use filepath.ToSlash to ensure consistency across Windows/Linux
+				name := filepath.ToSlash(relPath)
+				_, err = tmpls.New(name).Parse(string(b))
 				if err != nil {
 					return err
 				}
