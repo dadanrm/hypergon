@@ -2,6 +2,7 @@ package renderer
 
 import (
 	"bytes"
+	"encoding/json"
 	"html"
 	"html/template"
 	"log"
@@ -179,6 +180,38 @@ func (r *HTMLRender) RenderPartial(w http.ResponseWriter, name string, data any)
 	// Render just the partial template directly to the response
 	if err := r.templates.ExecuteTemplate(w, name, data); err != nil {
 		return hypergon.HttpError(http.StatusInternalServerError, "Content render error:"+err.Error())
+	}
+	return nil
+}
+
+func (r *HTMLRender) RenderClientComponent(w http.ResponseWriter, rq *http.Request, component string, props map[string]any) hypergon.HypergonError {
+	page := map[string]any{
+		"component": component,
+		"props":     props,
+		"url":       rq.URL.Path,
+		"version":   "1.0",
+	}
+
+	if rq.Header.Get("X-Inertia") == "true" {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("X-Inertia", "true") // Required Inertia response header
+		w.Header().Set("Vary", "X-Inertia") // Helps browsers cache correctly
+
+		if err := json.NewEncoder(w).Encode(page); err != nil {
+			return hypergon.HttpError(http.StatusInternalServerError, "JSON encoding error: "+err.Error())
+		}
+		return nil
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+
+	pageJSON, _ := json.Marshal(page)
+	data := map[string]any{
+		"PageJSON": template.HTML(pageJSON),
+	}
+
+	if err := r.templates.ExecuteTemplate(w, r.layout, data); err != nil {
+		return hypergon.HttpError(http.StatusInternalServerError, "Root render error: "+err.Error())
 	}
 	return nil
 }
