@@ -207,7 +207,7 @@ func (r *HTMLRender) RenderClientComponent(w http.ResponseWriter, rq *http.Reque
 
 	pageJSON, _ := json.Marshal(page)
 	data := map[string]any{
-		"PageJSON": template.HTML(pageJSON),
+		"PageData": template.HTML(pageJSON),
 	}
 
 	if err := r.templates.ExecuteTemplate(w, r.layout, data); err != nil {
