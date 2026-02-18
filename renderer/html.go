@@ -184,6 +184,9 @@ func (r *HTMLRender) RenderPartial(w http.ResponseWriter, name string, data any)
 	return nil
 }
 
+// RenderClientComponent handles SSR rendered javascript component (e.g. React, Vue, Svelte)
+//
+// This sets headers X-Inertia as the trigger to perform encoding `PageData` to the response and will handle by the javascript to hydrate
 func (r *HTMLRender) RenderClientComponent(w http.ResponseWriter, rq *http.Request, component string, props map[string]any) hypergon.HypergonError {
 	page := map[string]any{
 		"component": component,
@@ -192,15 +195,16 @@ func (r *HTMLRender) RenderClientComponent(w http.ResponseWriter, rq *http.Reque
 		"version":   "1.0",
 	}
 
-	if rq.Header.Get("X-Inertia") == "true" {
-		w.Header().Set("Content-Type", "application/json")
-		w.Header().Set("X-Inertia", "true") // Required Inertia response header
-		w.Header().Set("Vary", "X-Inertia") // Helps browsers cache correctly
-
-		if err := json.NewEncoder(w).Encode(page); err != nil {
+	// This will return only the jsonify props to handle client side fetches
+	if rq.Header.Get("X-Inertia") == "true" && rq.Header.Get("X-Inertia-Props") == "true" {
+		if err := json.NewEncoder(w).Encode(props); err != nil {
 			return hypergon.HttpError(http.StatusInternalServerError, "JSON encoding error: "+err.Error())
 		}
 		return nil
+	}
+
+	if rq.Header.Get("X-Inertia") == "true" {
+		return setInertiaWithEncodedJsonPageData(w, rq, page)
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -214,6 +218,31 @@ func (r *HTMLRender) RenderClientComponent(w http.ResponseWriter, rq *http.Reque
 		return hypergon.HttpError(http.StatusInternalServerError, "Root render error: "+err.Error())
 	}
 	return nil
+}
+
+// RenderClientComponent handles redirection from SSR -> CSR javascript component.
+func (r *HTMLRender) ClientComponentRedirect(w http.ResponseWriter, rq *http.Request, url string) hypergon.HypergonError {
+	if rq.Header.Get("X-Inertia") == "true" {
+		w.Header().Set("X-Inertia-Location", url)
+		w.WriteHeader(http.StatusConflict)
+		return nil
+
+	}
+
+	http.Redirect(w, rq, url, http.StatusNotFound)
+	return nil
+}
+
+func setInertiaWithEncodedJsonPageData(w http.ResponseWriter, _ *http.Request, page any) hypergon.HypergonError {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("X-Inertia", "true") // Required Inertia response header
+	w.Header().Set("Vary", "X-Inertia") // Helps browsers cache correctly
+
+	if err := json.NewEncoder(w).Encode(page); err != nil {
+		return hypergon.HttpError(http.StatusInternalServerError, "JSON encoding error: "+err.Error())
+	}
+	return nil
+
 }
 
 func sanitizeHTML(input string) string {
