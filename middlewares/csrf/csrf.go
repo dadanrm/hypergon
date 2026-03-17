@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"net/http"
+	"os"
 
 	"codeberg.org/dadanrm/hypergon"
 )
@@ -24,10 +25,16 @@ func New(key ...string) *CSRF {
 	return &CSRF{key: keyString}
 }
 
-func (cs *CSRF) Middleware() hypergon.Middleware {
+// This middleware checks and sets csrf_token in cookie.
+// The `secured` param is for the secure tag in cookie applicable for development.
+func (cs *CSRF) Middleware(secured ...bool) hypergon.Middleware {
 	return func(hf hypergon.HandlerFunc) hypergon.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) hypergon.HypergonError {
 			var csrfToken string
+			var isSecured bool
+			if len(secured) > 0 {
+				isSecured = secured[0]
+			}
 
 			cookie, err := r.Cookie("csrf_token")
 			if err != nil || cookie.Value == "" {
@@ -42,7 +49,7 @@ func (cs *CSRF) Middleware() hypergon.Middleware {
 					Name:     "csrf_token",
 					Value:    csrfToken,
 					HttpOnly: true,
-					Secure:   true,
+					Secure:   isSecured,
 					Path:     "/",
 					SameSite: http.SameSiteStrictMode,
 				})
@@ -52,7 +59,7 @@ func (cs *CSRF) Middleware() hypergon.Middleware {
 					Name:     "csrf_token_js",
 					Value:    csrfToken,
 					HttpOnly: false,
-					Secure:   true,
+					Secure:   isSecured,
 					Path:     "/",
 					SameSite: http.SameSiteStrictMode,
 				})
