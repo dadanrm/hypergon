@@ -30,7 +30,8 @@ func (cs *CSRF) Middleware(secured ...bool) hypergon.Middleware {
 	return func(hf hypergon.HandlerFunc) hypergon.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) hypergon.HypergonError {
 			var csrfToken string
-			var isSecured bool
+			isSecured := true // default as secured
+
 			if len(secured) > 0 {
 				isSecured = secured[0]
 			}
