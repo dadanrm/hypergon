@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"net/http"
-	"os"
 
 	"codeberg.org/dadanrm/hypergon"
 )
