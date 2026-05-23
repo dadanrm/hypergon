@@ -18,13 +18,13 @@ type RouteGroup struct {
 	Prefix     string
 	Middleware []hypergon.Middleware
 	Routes     []Route
-	SubGroups  []*RouteGroup
+	SubGroups  []RouteGroup
 }
 
 // This manager handles the handlers and its endpoint by grouping and
 // emitting the grouped handlers into a more compact approach.
 type Manager interface {
-	Register(groups []*RouteGroup)
+	Register(groups []RouteGroup)
 }
 
 func NewRoutingManager(app *hypergon.Hyper) Manager {
@@ -37,11 +37,11 @@ type routingmanagerimpl struct {
 }
 
 // Build implements RoutingManager.
-func (m *routingmanagerimpl) Register(groups []*RouteGroup) {
+func (m *routingmanagerimpl) Register(groups []RouteGroup) {
 	m.registerGroups("", nil, groups)
 }
 
-func (m *routingmanagerimpl) registerGroups(parentPrefix string, parentMiddleware []hypergon.Middleware, groups []*RouteGroup) {
+func (m *routingmanagerimpl) registerGroups(parentPrefix string, parentMiddleware []hypergon.Middleware, groups []RouteGroup) {
 	for _, group := range groups {
 		// 1. Calculate the full prefix for the current group.
 		fullPrefix := path.Join(parentPrefix, group.Prefix)
@@ -76,5 +76,5 @@ func (m *routingmanagerimpl) registerGroups(parentPrefix string, parentMiddlewar
 
 // This will handle the defining of handler functions and its method and path.
 type Controller interface {
-	Build() []*RouteGroup
+	Build() []RouteGroup
 }

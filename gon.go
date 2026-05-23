@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 	"sync"
 
 	"codeberg.org/dadanrm/hypergon/logging"
@@ -119,6 +120,9 @@ func (hy *Hyper) Action(pattern string, handler HandlerFunc) {
 }
 
 func (hy *Hyper) Group(prefix string) *Hyper {
+
+	cleanPrefix := "/" + strings.Trim(prefix, "/")
+
 	group := &Hyper{
 		mux:         http.NewServeMux(),
 		middlewares: make([]Middleware, len(hy.middlewares)),
@@ -126,7 +130,9 @@ func (hy *Hyper) Group(prefix string) *Hyper {
 
 	copy(group.middlewares, hy.middlewares)
 
-	hy.mux.Handle(prefix+"/", http.StripPrefix(prefix, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	pattern := cleanPrefix + "/"
+
+	hy.mux.Handle(pattern, http.StripPrefix(prefix, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		group.mux.ServeHTTP(w, r)
 	})))
 
